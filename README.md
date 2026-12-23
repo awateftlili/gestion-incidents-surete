@@ -1,185 +1,234 @@
-Plateforme digitale de gestion des incidents de sûreté
-Application web destinée à déclarer, suivre, traiter et analyser les incidents de sûreté.
-Architecture : 5 microservices + API Gateway | React.js | Node.js/Express.js | Python/FastAPI | PostgreSQL | MongoDB | RabbitMQ
+# 🛡️ Plateforme Digitale de Gestion des Incidents de Sûreté
 
-1. Objectifs
-Digitaliser la déclaration des incidents.
-Centraliser le suivi et l'historique.
-Notifier les responsables.
-Gérer les actions correctives.
-Fournir des tableaux de bord et des KPI.
-Proposer une classification IA contrôlée par un responsable.
-2. Acteurs
-Acteur	Fonctions
-Ouvrier	Déclarer un incident, ajouter une pièce jointe et suivre ses déclarations.
-Responsable de sûreté	Consulter, qualifier, traiter, clôturer les incidents et consulter les KPI.
-Administrateur	Gérer les comptes, rôles, permissions et sites.
-3. Architecture
-React.js Frontend | v API Gateway (Node.js + Express.js) | +--> Users Service (Node.js + Express.js) -------- PostgreSQL: users_db | +--> Incidents Service (Node.js + Express.js) ---- PostgreSQL: incidents_db | | | +---- REST ----> AI Classification Service (Python + FastAPI) | +--> Notifications Service (Node.js + Express.js) - MongoDB: notifications_db | +--> Statistics Service (Node.js + Express.js) ---- MongoDB: statistics_db
+## 1. Présentation du projet
 
-               RabbitMQ
-   Événements entre les services (incident.created, incident.updated,
-   incident.status_changed, incident.closed, incident.classification_validated)
+La plateforme digitale de gestion des incidents de sûreté est une solution informatique destinée à digitaliser et optimiser le processus de déclaration, de suivi et de traitement des incidents de sûreté au sein d'une entreprise.
 
-L'API Gateway est un composant d'entrée, pas un microservice métier supplémentaire. Le système contient cinq microservices : quatre services Node.js/Express et un service Python/FastAPI.
+Elle permet aux employés de déclarer rapidement les incidents, aux responsables de sûreté de suivre leur traitement et aux administrateurs de superviser l'ensemble de la plateforme.
 
-4. Technologies
-Composant	Technologie
-Frontend	React.js + JavaScript
-API Gateway	Node.js + Express.js
-Users Service	Node.js + Express.js
-Incidents Service	Node.js + Express.js
-Notifications Service	Node.js + Express.js
-Statistics Service	Node.js + Express.js
-AI Classification Service	Python + FastAPI
-Bases relationnelles	PostgreSQL
-Bases documentaires	MongoDB
-Messagerie	RabbitMQ
-Authentification	JWT + bcrypt
-IA / ML	Scikit-learn, Pandas, NLP
-Déploiement	Docker + Docker Compose
-Tests	Postman
-5. Répartition des bases de données
-Service	Stockage	Données
-Users Service	PostgreSQL users_db	users, roles, permissions
-Incidents Service	PostgreSQL incidents_db	incidents, sites, actions, historique, propositions IA
-Notifications Service	MongoDB notifications_db	notifications, notification_logs
-Statistics Service	MongoDB statistics_db	kpi_snapshots, incident_statistics, agrégats
-AI Classification Service	Aucun stockage métier dédié au départ	Modèle ML et artefacts versionnés
-Chaque service est propriétaire de ses données. Les services ne doivent pas accéder directement aux tables ou collections d'un autre service. Les identifiants inter-services sont échangés par API REST ou messages RabbitMQ.
+La solution intègre également un module d'intelligence artificielle pour proposer une classification automatique des incidents selon leur catégorie et leur niveau de gravité.
 
-6. Structure d'un service Node.js/Express
-users-service/
-├── controllers/
-├── db/
-├── domain/
-├── middlewares/
-├── models/
-├── repositories/
-├── routes/
-├── security/
+## 2. Objectifs du projet
+
+- Digitaliser le processus de déclaration des incidents.
+- Centraliser les informations relatives aux incidents.
+- Faciliter le suivi et le traitement des incidents.
+- Automatiser les notifications.
+- Améliorer la prise de décision grâce aux tableaux de bord et aux KPI.
+- Exploiter l'intelligence artificielle pour assister la classification des incidents.
+
+## 3. Fonctionnalités principales
+
+### Gestion des utilisateurs
+- Authentification et gestion des comptes.
+- Gestion des rôles et des permissions.
+- Gestion des profils utilisateurs.
+
+### Gestion des incidents
+- Déclaration d'un nouvel incident.
+- Ajout d'une description et de pièces jointes.
+- Classification par catégorie et gravité.
+- Suivi des statuts : Nouveau, En cours, Traité et Clôturé.
+- Consultation de l'historique des incidents.
+
+### Intelligence artificielle
+- Analyse automatique de la description d'un incident.
+- Proposition d'une catégorie.
+- Proposition d'un niveau de gravité.
+- Validation ou correction de la classification par le responsable de sûreté.
+
+### Notifications
+- Notifications lors de la création d'un incident.
+- Notifications lors des changements de statut.
+- Alertes destinées aux responsables concernés.
+
+### Statistiques et tableaux de bord
+- Nombre total d'incidents.
+- Répartition par catégorie et gravité.
+- Répartition par site.
+- Suivi des incidents selon leur statut.
+- Délai moyen de traitement.
+- Taux de clôture des incidents.
+
+## 4. Architecture technique
+
+Le projet adopte une architecture basée sur les microservices afin de garantir la modularité, la maintenabilité et l'évolutivité de la solution.
+
+### Microservices
+
+| Service | Responsabilité |
+|---|---|
+| API Gateway | Point d'entrée unique des requêtes |
+| Users Service | Gestion des utilisateurs et authentification |
+| Incidents Service | Déclaration et suivi des incidents |
+| Notifications Service | Gestion des notifications |
+| Statistics Service | Calcul et agrégation des KPI |
+| AI Classification Service | Classification intelligente des incidents |
+
+### Technologies utilisées
+
+**Frontend**
+- React.js
+- JavaScript
+- HTML5 / CSS3
+
+**Backend**
+- Node.js
+- Express.js
+- Python
+- FastAPI
+
+**Bases de données**
+- PostgreSQL
+- MongoDB
+
+**Communication et infrastructure**
+- RabbitMQ
+- Docker
+- Docker Compose
+
+**Sécurité et tests**
+- JWT
+- bcrypt
+- Postman
+- Git / GitHub
+
+## 5. Architecture de communication
+
+- Le frontend communique avec les microservices à travers l'API Gateway.
+- L'API Gateway redirige les requêtes vers les services concernés.
+- L'Incidents Service communique avec l'AI Classification Service pour obtenir une proposition de classification.
+- RabbitMQ assure la communication asynchrone entre les microservices.
+- Chaque service gère ses propres données.
+
+## 6. Acteurs du système
+
+| Acteur | Rôle |
+|---|---|
+| Ouvrier | Déclarer et consulter ses incidents |
+| Responsable de sûreté | Suivre, analyser et traiter les incidents |
+| Administrateur | Gérer les utilisateurs et superviser la plateforme |
+
+## 7. Catégories des incidents
+
+- Intrusion
+- Vol
+- Dégradation
+- Colis suspect
+- Autres
+
+### Niveaux de gravité
+
+- Faible
+- Moyenne
+- Critique
+
+## 8. Structure du projet
+
+```text
+gestion-incidents-surete/
+│
+├── frontend/
+│
+├── api-gateway/
+│
 ├── services/
-├── app.js
-├── config.js
-├── server.js
-├── package.json
-└── .env.example
+│   ├── users-service/
+│   ├── incidents-service/
+│   ├── notifications-service/
+│   ├── statistics-service/
+│   └── ai-classification-service/
+│
+├── infra/
+│   ├── postgres/
+│   ├── mongodb/
+│   └── rabbitmq/
+│
+├── docs/
+│   ├── uml/
+│   ├── api/
+│   └── architecture/
+│
+├── docker-compose.yml
+├── .env.example
+├── .gitignore
+└── README.md
+```
 
-Utiliser la même structure générale pour Users, Incidents, Notifications et Statistics Services.
+## 9. Installation et lancement
 
-7. Structure du service Python/FastAPI
-ai-classification-service/
-├── controllers/
-├── domain/
-├── middlewares/
-├── models/
-├── routes/
-├── security/
-├── services/
-├── ml/
-│   ├── datasets/
-│   ├── models/
-│   ├── preprocessing/
-│   └── training/
-├── app.py
-├── config.py
-├── main.py
-├── requirements.txt
-├── Dockerfile
-└── .env.example
+### Prérequis
 
-Le service IA expose une API REST interne utilisée par Incidents Service.
+- Node.js 20+
+- Python 3.10+
+- Docker Desktop
+- Git
 
-8. Fonctionnalités principales
-Gestion des incidents
-Formulaire : titre, description, date/heure, site, lieu et pièce jointe facultative.
-Catégories : Intrusion, Vol, Dégradation, Colis suspect, Autres.
-Gravités : Faible, Moyenne, Critique.
-Statuts : Nouveau, En cours, Traité, Clôturé.
-Actions correctives et historique horodaté.
-Classification IA
-Le service Python analyse la description et propose :
+### Cloner le projet
 
-une catégorie ;
-un niveau de gravité ;
-un score de confiance si le modèle le fournit.
-Le responsable de sûreté vérifie et valide ou corrige obligatoirement le résultat. La suggestion IA n'est jamais une décision finale.
+```bash
+git clone git@github.com:awateftlili/gestion-incidents-surete.git
+cd gestion-incidents-surete
+```
 
-Notifications et RabbitMQ
-Exemple de flux :
+### Configuration
 
-Incidents Service enregistre un incident dans PostgreSQL.
-Il publie incident.created dans RabbitMQ.
-Notifications Service consomme l'événement et enregistre une notification dans MongoDB.
-Statistics Service consomme le même événement pour actualiser les agrégats.
-Prévoir acknowledgements, retry, DLQ et idempotence. Utiliser Transactional Outbox si nécessaire pour éviter la perte d'événements après un enregistrement métier.
+Créer les fichiers `.env` nécessaires à partir des fichiers `.env.example` de chaque service et configurer les variables d'environnement.
 
-KPI
-Nombre total d'incidents.
-Incidents par catégorie, gravité, statut et site.
-Évolution par période.
-Délai moyen de traitement.
-Pourcentage d'incidents clôturés.
-Les KPI doivent être basés sur des données réelles et les agrégats doivent pouvoir être reconstruits.
+### Lancement avec Docker Compose
 
-9. API – exemples indicatifs
-Les routes sont indicatives et doivent être alignées sur les routes réellement développées.
-
-Service	Méthode	Route
-Users	POST	/api/auth/login
-Users	GET	/api/users
-Incidents	POST	/api/incidents
-Incidents	GET	/api/incidents
-Incidents	PATCH	/api/incidents/:id/status
-Incidents	POST	/api/incidents/:id/classification
-Notifications	GET	/api/notifications
-Statistics	GET	/api/statistics/dashboard
-AI (interne)	POST	/internal/classify
-10. Prérequis
-Git
-Node.js et npm
-Python 3 et pip
-PostgreSQL
-MongoDB
-RabbitMQ
-Docker et Docker Compose
-11. Installation et lancement
-Les commandes exactes dépendent des fichiers et ports définis dans le dépôt. Exemple de démarrage :
-
-git clone <URL_DU_DEPOT>
-cd <DOSSIER_DU_PROJET>
-
-Créer les fichiers .env à partir de .env.example pour chaque service. Ne jamais publier de secrets réels.
-
-Lancer les dépendances et services via la configuration Docker Compose lorsqu'elle est fournie :
-
+```bash
 docker compose up -d --build
+```
+
+### Vérifier les conteneurs
+
+```bash
 docker compose ps
+```
 
-Pour un lancement local sans Docker, installer les dépendances dans chaque service Node.js (npm install) et les dépendances Python (pip install -r requirements.txt), démarrer PostgreSQL, MongoDB et RabbitMQ, puis démarrer chaque API selon son script documenté.
+### Arrêter les services
 
-12. Sécurité
-JWT et contrôle des rôles côté serveur.
-Mots de passe hachés avec bcrypt.
-Validation des données et protection SQL.
-Secrets dans les variables d'environnement.
-Limitation et validation des pièces jointes.
-Communication interne protégée.
-Journalisation des actions importantes.
-13. Tests
-Tests unitaires et d'intégration de chaque service.
-Tests PostgreSQL et MongoDB.
-Tests des événements RabbitMQ.
-Tests REST avec Postman.
-Tests d'authentification et d'autorisation.
-Tests de bout en bout du cycle de vie d'un incident.
-Évaluation du modèle IA sur un jeu de données identifié.
-14. Méthodologie Agile
-Scrum avec des sprints courts et une livraison incrémentale.
+```bash
+docker compose down
+```
 
-Sprint	Objectif
-1	Conception, infrastructure, API Gateway et Users Service
-2	Incidents Service, historique, actions et première intégration RabbitMQ
-3	Notifications, Statistics/KPI, service IA Python, frontend et tests
-15. Statut du document
-Ce README décrit l'architecture cible. Les ports, scripts, variables d'environnement et routes définitives doivent correspondre à l'implémentation réelle du dépôt.
+*Remarque : les commandes de lancement seront adaptées à la configuration finale de Docker Compose.*
+
+## 10. Tests
+
+Les API REST sont testées avec Postman afin de vérifier :
+
+- L'authentification.
+- La gestion des utilisateurs.
+- La création et la consultation des incidents.
+- La modification des statuts.
+- La communication entre les microservices.
+- Les notifications.
+- La classification par intelligence artificielle.
+
+## 11. Gestion du code source
+
+Le projet utilise Git et GitHub pour la gestion des versions et le travail collaboratif.
+
+- `main` : branche principale.
+- `feature/*` : branches dédiées aux nouvelles fonctionnalités.
+- Pull Requests : validation des modifications avant leur intégration.
+
+## 12. Perspectives d'évolution
+
+- Amélioration du modèle d'intelligence artificielle.
+- Ajout de nouveaux indicateurs de performance.
+- Extension à plusieurs sites.
+- Amélioration du système de notifications.
+- Renforcement de la sécurité et de la traçabilité.
+
+---
+
+**Projet :** Plateforme Digitale de Gestion des Incidents de Sûreté
+
+**Architecture :** Microservices
+
+**Version :** 1.0.0
+
+**Dépôt GitHub :** https://github.com/awateftlili/gestion-incidents-surete
