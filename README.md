@@ -1,4 +1,4 @@
-# 🛡️ Plateforme Digitale de Gestion des Incidents de Sûreté
+#  Plateforme Digitale de Gestion des Incidents de Sûreté
 
 ## 1. Présentation du projet
 
