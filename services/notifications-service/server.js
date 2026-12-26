@@ -1,16 +1,35 @@
 import app from './app.js';
 import { config } from './config.js';
+import { pool, testDatabaseConnection } from './db/pool.js';
 
-const server = app.listen(config.port, () => {
-  console.log(`Notifications Service running on port ${config.port}`);
-});
+let server;
 
-const shutdown = (signal) => {
+const startServer = async () => {
+  try {
+    await testDatabaseConnection();
+    server = app.listen(config.port, () => {
+      console.log(`Notifications Service running on port ${config.port}`);
+    });
+  } catch (err) {
+    console.error('Failed to start Notifications Service:', err.message);
+    process.exit(1);
+  }
+};
+
+const shutdown = async (signal) => {
   console.log(`${signal} received. Shutting down Notifications Service...`);
-  server.close(() => {
+  if (server) {
+    server.close(async () => {
+      await pool.end();
+      process.exit(0);
+    });
+  } else {
+    await pool.end();
     process.exit(0);
-  });
+  }
 };
 
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));
+
+startServer();
