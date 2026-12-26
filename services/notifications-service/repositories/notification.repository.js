@@ -1,29 +1,23 @@
-import { pool } from '../db/pool.js';
+import { Notification } from '../models/notification.model.js';
 
 export const findAllNotifications = async () => {
-  const result = await pool.query(
-    'SELECT * FROM notifications ORDER BY created_at DESC'
-  );
-  return result.rows;
+  return await Notification.find().sort({ createdAt: -1 });
 };
 
 export const createNotification = async ({ userId, title, message }) => {
-  const result = await pool.query(
-    `INSERT INTO notifications (user_id, title, message, is_read)
-     VALUES ($1, $2, $3, false)
-     RETURNING *`,
-    [userId || 1, title, message]
-  );
-  return result.rows[0];
+  const notification = new Notification({
+    userId: String(userId || '1'),
+    title,
+    message,
+    isRead: false,
+  });
+  return await notification.save();
 };
 
 export const markNotificationAsRead = async (id) => {
-  const result = await pool.query(
-    `UPDATE notifications
-     SET is_read = true
-     WHERE id = $1
-     RETURNING *`,
-    [id]
+  return await Notification.findByIdAndUpdate(
+    id,
+    { isRead: true },
+    { new: true }
   );
-  return result.rows[0];
 };
