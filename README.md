@@ -1,4 +1,4 @@
-#  Plateforme Digitale de Gestion des Incidents de Sûreté
+# Plateforme Digitale de Gestion des Incidents de Sûreté
 
 ## 1. Présentation du projet
 
@@ -23,6 +23,8 @@ La solution intègre également un module d'intelligence artificielle pour propo
 - Authentification et gestion des comptes.
 - Gestion des rôles et des permissions.
 - Gestion des profils utilisateurs.
+- Affectation des utilisateurs aux différents sites.
+- Création des comptes par l'administrateur.
 
 ### Gestion des incidents
 - Déclaration d'un nouvel incident.
@@ -30,6 +32,7 @@ La solution intègre également un module d'intelligence artificielle pour propo
 - Classification par catégorie et gravité.
 - Suivi des statuts : Nouveau, En cours, Traité et Clôturé.
 - Consultation de l'historique des incidents.
+- Affectation et suivi des incidents.
 
 ### Intelligence artificielle
 - Analyse automatique de la description d'un incident.
@@ -54,18 +57,24 @@ La solution intègre également un module d'intelligence artificielle pour propo
 
 Le projet adopte une architecture basée sur les microservices afin de garantir la modularité, la maintenabilité et l'évolutivité de la solution.
 
-### Microservices
+### 4.1 Diagramme d'architecture globale
+
+Le diagramme suivant présente l'architecture globale de la plateforme, les différents microservices, les bases de données et les mécanismes de communication.
+
+![Architecture détaillée des microservices](docs/architecture/architecture-microservices.png)
+
+### 4.2 Description des microservices
 
 | Service | Responsabilité |
 |---|---|
-| API Gateway | Point d'entrée unique des requêtes |
-| Users Service | Gestion des utilisateurs et authentification |
-| Incidents Service | Déclaration et suivi des incidents |
-| Notifications Service | Gestion des notifications |
-| Statistics Service | Calcul et agrégation des KPI |
-| AI Classification Service | Classification intelligente des incidents |
+| API Gateway | Point d'entrée unique des requêtes, routage et sécurisation des communications |
+| Users Service | Authentification, gestion des utilisateurs, rôles et sites |
+| Incidents Service | Déclaration, consultation, suivi, historique et pièces jointes des incidents |
+| Notifications Service | Gestion et envoi des notifications |
+| Statistics Service | Calcul et agrégation des indicateurs KPI |
+| AI Classification Service | Analyse des descriptions et proposition de catégorie et de gravité |
 
-### Technologies utilisées
+### 4.3 Technologies utilisées
 
 **Frontend**
 - React.js
@@ -95,11 +104,27 @@ Le projet adopte une architecture basée sur les microservices afin de garantir 
 
 ## 5. Architecture de communication
 
-- Le frontend communique avec les microservices à travers l'API Gateway.
+La communication entre les composants repose sur deux mécanismes principaux :
+
+### Communication synchrone (REST API)
+
+- Le frontend communique avec la plateforme à travers l'API Gateway.
 - L'API Gateway redirige les requêtes vers les services concernés.
 - L'Incidents Service communique avec l'AI Classification Service pour obtenir une proposition de classification.
-- RabbitMQ assure la communication asynchrone entre les microservices.
 - Chaque service gère ses propres données.
+
+### Communication asynchrone (RabbitMQ)
+
+RabbitMQ assure l'échange des événements entre les microservices sans nécessiter une communication directe permanente.
+
+Exemples d'événements :
+- `incident.created`
+- `incident.updated`
+- `incident.status_changed`
+- `incident.closed`
+- `incident.classification_validated`
+
+Les événements peuvent être consommés par le Notifications Service pour générer des notifications et par le Statistics Service pour actualiser les indicateurs.
 
 ## 6. Acteurs du système
 
@@ -107,7 +132,7 @@ Le projet adopte une architecture basée sur les microservices afin de garantir 
 |---|---|
 | Ouvrier | Déclarer et consulter ses incidents |
 | Responsable de sûreté | Suivre, analyser et traiter les incidents |
-| Administrateur | Gérer les utilisateurs et superviser la plateforme |
+| Administrateur | Gérer les utilisateurs, les sites et superviser la plateforme |
 
 ## 7. Catégories des incidents
 
@@ -122,6 +147,12 @@ Le projet adopte une architecture basée sur les microservices afin de garantir 
 - Faible
 - Moyenne
 - Critique
+
+### Cycle de vie d'un incident
+
+`Nouveau → En cours → Traité → Clôturé`
+
+La classification proposée par l'intelligence artificielle doit être vérifiée et validée ou corrigée par le responsable de sûreté.
 
 ## 8. Structure du projet
 
@@ -148,6 +179,9 @@ gestion-incidents-surete/
 │   ├── uml/
 │   ├── api/
 │   └── architecture/
+│       └── architecture-microservices.png
+│
+├── postman/
 │
 ├── docker-compose.yml
 ├── .env.example
@@ -174,6 +208,8 @@ cd gestion-incidents-surete
 ### Configuration
 
 Créer les fichiers `.env` nécessaires à partir des fichiers `.env.example` de chaque service et configurer les variables d'environnement.
+
+Ne jamais publier les fichiers `.env` contenant des informations sensibles.
 
 ### Lancement avec Docker Compose
 
@@ -203,6 +239,7 @@ Les API REST sont testées avec Postman afin de vérifier :
 - La gestion des utilisateurs.
 - La création et la consultation des incidents.
 - La modification des statuts.
+- Les permissions selon les rôles.
 - La communication entre les microservices.
 - Les notifications.
 - La classification par intelligence artificielle.
@@ -222,6 +259,7 @@ Le projet utilise Git et GitHub pour la gestion des versions et le travail colla
 - Extension à plusieurs sites.
 - Amélioration du système de notifications.
 - Renforcement de la sécurité et de la traçabilité.
+- Mise en place d'un mécanisme de reprise et de traitement des événements RabbitMQ.
 
 ---
 
