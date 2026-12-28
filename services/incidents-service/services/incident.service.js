@@ -1,6 +1,6 @@
 ﻿import { createIncidentSchema } from '../domain/incident.schema.js';
 import * as incidentRepository from '../repositories/incident.repository.js';
-
+import { publishIncidentEvent } from '../messaging/rabbitmq.publisher.js';
 export const createIncident = async (data, user) => {
   const { error, value } = createIncidentSchema.validate(data, {
     abortEarly: false,
@@ -25,14 +25,33 @@ export const createIncident = async (data, user) => {
     throw siteError;
   }
 
-  return incidentRepository.createIncident({
-    title: value.title,
-    description: value.description,
-    siteId: user.siteId,
-    reportedBy: user.id,
-    locationDescription: value.locationDescription,
-    occurredAt: value.occurredAt
+const incident = await incidentRepository.createIncident({
+  title: value.title,
+  description: value.description,
+  siteId: user.siteId,
+  reportedBy: user.id,
+  locationDescription: value.locationDescription,
+  occurredAt: value.occurredAt
+});
+
+// Publish incident.created event through RabbitMQ
+try {
+  await publishIncidentEvent('incident.created', {
+    incidentId: incident.id,
+    title: incident.title,
+    description: incident.description,
+    siteId: incident.site_id,
+    reportedBy: incident.reported_by,
+    status: incident.status
   });
+} catch (error) {
+  console.error(
+    'Failed to publish incident.created event:',
+    error.message
+  );
+}
+
+return incident;
 };
 export const getMyIncidents = async (user) => {
   return incidentRepository.findIncidentsByReporter(user.id);
@@ -160,9 +179,35 @@ export const changeIncidentStatus = async (
     throw error;
   }
 
-  return incidentRepository.updateIncidentStatus({
-    incidentId,
-    status: newStatus,
-    changedBy: user.id
-  });
+ const updatedIncident = await incidentRepository.updateIncidentStatus({
+  incidentId,
+  status: newStatus,
+  changedBy: user.id
+});
+
+const eventData = {
+  incidentId: updatedIncident.id,
+  title: updatedIncident.title,
+  description: updatedIncident.description,
+  siteId: updatedIncident.site_id,
+  reportedBy: updatedIncident.reported_by,
+  previousStatus: incident.status,
+  newStatus: updatedIncident.status,
+  changedBy: user.id
+};
+
+try {
+  await publishIncidentEvent('incident.status_changed', eventData);
+
+  if (newStatus === 'cloture') {
+    await publishIncidentEvent('incident.closed', eventData);
+  }
+} catch (error) {
+  console.error(
+    'Failed to publish incident status event:',
+    error.message
+  );
+}
+
+return updatedIncident;
 };

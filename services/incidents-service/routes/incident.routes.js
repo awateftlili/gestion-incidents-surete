@@ -47,5 +47,10 @@ router.post(
   workerOrAbove,
   incidentController.createIncident
 );
-
+// Safety officer or admin: update incident status
+router.patch(
+  '/:id/status',
+  safetyOfficerOrAdmin,
+  incidentController.changeIncidentStatus
+);
 export default router;

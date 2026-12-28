@@ -14,7 +14,8 @@ const requiredVariables = [
   'DB_NAME',
   'DB_USER',
   'DB_PASSWORD',
-  'JWT_SECRET'
+  'JWT_SECRET',
+  'INTERNAL_SERVICE_TOKEN'
 ];
 
 for (const variable of requiredVariables) {
@@ -38,5 +39,7 @@ export const config = {
   jwt: {
     secret: process.env.JWT_SECRET,
     expiresIn: process.env.JWT_EXPIRES_IN || '1h'
-  }
+  },
+
+  internalServiceToken: process.env.INTERNAL_SERVICE_TOKEN
 };

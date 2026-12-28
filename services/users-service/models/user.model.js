@@ -102,3 +102,41 @@ export const findAll = async () => {
 
   return result.rows;
 };
+// Find active safety officers assigned to a specific site
+export const findActiveSafetyOfficersBySite = async (siteId) => {
+  const query = `
+    SELECT
+      id,
+      full_name,
+      email,
+      role,
+      site_id
+    FROM users
+    WHERE role = 'responsable_surete'
+      AND site_id = $1
+      AND is_active = true
+    ORDER BY full_name ASC
+  `;
+
+  const result = await pool.query(query, [siteId]);
+
+  return result.rows;
+};
+// Find an active user by ID for internal services
+export const findActiveUserById = async (userId) => {
+  const query = `
+    SELECT
+      id,
+      full_name,
+      role,
+      site_id
+    FROM users
+    WHERE id = $1
+      AND is_active = true
+    LIMIT 1
+  `;
+
+  const result = await pool.query(query, [userId]);
+
+  return result.rows[0] || null;
+};
