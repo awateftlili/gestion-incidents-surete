@@ -4,18 +4,14 @@ services:
     image: postgres:16-alpine
     container_name: gestion-incidents-users-db
     restart: unless-stopped
-
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-users_admin}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
       POSTGRES_DB: incidents_users
-
     ports:
       - "${POSTGRES_PORT:-5433}:5432"
-
     volumes:
       - postgres_data:/var/lib/postgresql/data
-
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U users_admin -d incidents_users"]
       interval: 10s
@@ -26,17 +22,13 @@ services:
     image: mongo:7
     container_name: gestion-incidents-notifications-mongo
     restart: unless-stopped
-
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
-
     ports:
       - "${MONGO_PORT:-27018}:27017"
-
     volumes:
       - notifications_mongo_data:/data/db
-
     healthcheck:
       test:
         - CMD-SHELL
@@ -49,23 +41,75 @@ services:
     image: rabbitmq:3-management-alpine
     container_name: gestion-incidents-notifications-rabbitmq
     restart: unless-stopped
-
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
-
     ports:
       - "${RABBITMQ_PORT:-5673}:5672"
       - "${RABBITMQ_MANAGEMENT_PORT:-15673}:15672"
-
     volumes:
       - notifications_rabbitmq_data:/var/lib/rabbitmq
-
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
+
+  users-service:
+    build:
+      context: ./services/users-service
+      dockerfile: Dockerfile
+    container_name: gestion-incidents-users-service
+    restart: unless-stopped
+    env_file:
+      - ./services/users-service/.env
+    environment:
+      PORT: 4001
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: incidents_users
+    ports:
+      - "4001:4001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4001/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  incidents-service:
+    build:
+      context: ./services/incidents-service
+      dockerfile: Dockerfile
+    container_name: gestion-incidents-incidents-service
+    restart: unless-stopped
+    env_file:
+      - ./services/incidents-service/.env
+    environment:
+      PORT: 4002
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: incidents_db
+      DB_USER: users_admin
+      RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672
+    ports:
+      - "4002:4002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4002/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   notifications-service:
     build:
@@ -73,31 +117,55 @@ services:
       dockerfile: Dockerfile
     container_name: gestion-incidents-notifications-service
     restart: unless-stopped
-
     env_file:
       - ./services/notifications-service/.env
-
     environment:
       PORT: 4003
       NODE_ENV: production
       MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME}:${MONGO_ROOT_PASSWORD}@mongodb:27017/notifications_db?authSource=admin
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672
-      USERS_SERVICE_URL: http://host.docker.internal:4001
-
+      USERS_SERVICE_URL: http://users-service:4001
     ports:
       - "4003:4003"
-
     depends_on:
       mongodb:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
-
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
-
+      users-service:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:4003/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: gestion-incidents-api-gateway
+    restart: unless-stopped
+    env_file:
+      - ./api-gateway/.env
+    environment:
+      PORT: 4000
+      NODE_ENV: production
+      USERS_SERVICE_URL: "http://users-service:4001"
+      INCIDENTS_SERVICE_URL: "http://incidents-service:4002"
+      NOTIFICATIONS_SERVICE_URL: "http://notifications-service:4003"
+    ports:
+      - "4000:4000"
+    depends_on:
+      users-service:
+        condition: service_healthy
+      incidents-service:
+        condition: service_healthy
+      notifications-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -109,5 +177,9 @@ volumes:
     name: gestion_incidents_users_data
 
   notifications_mongo_data:
+    external: true
+    name: notifications-review_notifications_mongo_data
 
   notifications_rabbitmq_data:
+    external: true
+    name: notifications-review_notifications_rabbitmq_data

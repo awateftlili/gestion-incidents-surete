@@ -129,24 +129,24 @@ export const findAllIncidents = async () => {
       throw error;
     }
 
-    const oldIncident = currentResult.rows[0];
+       const oldIncident = currentResult.rows[0];
 
-   const updatedResult = await client.query(
-  `UPDATE incidents
-   SET status = $1::incident_status,
-       resolved_at = CASE
-         WHEN $1::incident_status = 'traite'::incident_status THEN NOW()
-         ELSE resolved_at
-       END,
-       closed_at = CASE
-         WHEN $1::incident_status = 'cloture'::incident_status THEN NOW()
-         ELSE closed_at
-       END,
-       updated_at = NOW()
-   WHERE id = $2
-   RETURNING *`,
-  [status, incidentId]
-);
+    const updatedResult = await client.query(
+      `UPDATE incidents
+       SET status = $1::incident_status,
+           resolved_at = CASE
+             WHEN $1::incident_status = 'traite'::incident_status THEN NOW()
+             ELSE resolved_at
+           END,
+           closed_at = CASE
+             WHEN $1::incident_status = 'cloture'::incident_status THEN NOW()
+             ELSE closed_at
+           END,
+           updated_at = NOW()
+       WHERE id = $2
+       RETURNING *`,
+      [status, incidentId]
+    );
 
     const updatedIncident = updatedResult.rows[0];
 
