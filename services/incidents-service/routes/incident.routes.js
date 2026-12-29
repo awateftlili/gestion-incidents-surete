@@ -1,6 +1,8 @@
 ﻿
 import { Router } from 'express';
 
+import * as actionController from '../controllers/corrective-action.controller.js';
+
 import { authenticate } from '../middlewares/authenticate.js';
 
 import {
@@ -47,5 +49,10 @@ router.post(
   workerOrAbove,
   incidentController.createIncident
 );
+
+// Corrective actions routes
+router.post('/:id/actions', safetyOfficerOrAdmin, actionController.createCorrectiveAction);
+router.get('/:id/actions', safetyOfficerOrAdmin, actionController.listCorrectiveActions);
+router.patch('/actions/:actionId/status', safetyOfficerOrAdmin, actionController.updateCorrectiveActionStatus);
 
 export default router;
