@@ -1,0 +1,19 @@
+{
+  "name": "notifications-service",
+  "version": "1.0.0",
+  "description": "Notifications microservice for the security incidents platform",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "amqplib": "^0.10.8",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.13.6"
+  }
+}

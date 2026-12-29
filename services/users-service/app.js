@@ -1,10 +1,10 @@
-
-import express from 'express';
+﻿import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 
 import authRoutes from './routes/auth.routes.js';
 import usersRoutes from './routes/users.routes.js';
+import internalRoutes from './routes/internal.routes.js';
 
 const app = express();
 
@@ -24,5 +24,8 @@ app.get('/health', (req, res) => {
 // API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
+
+// Internal service-to-service API
+app.use('/internal/users', internalRoutes);
 
 export default app;

@@ -59,3 +59,22 @@ export const getIncidentById = async (req, res, next) => {
     next(error);
   }
 };
+export const changeIncidentStatus = async (req, res, next) => {
+  try {
+    const { status } = req.body;
+
+    const incident = await incidentService.changeIncidentStatus(
+      req.params.id,
+      status,
+      req.user
+    );
+
+    return res.status(200).json({
+      success: true,
+      message: 'Incident status updated successfully',
+      data: incident
+    });
+  } catch (error) {
+    next(error);
+  }
+};

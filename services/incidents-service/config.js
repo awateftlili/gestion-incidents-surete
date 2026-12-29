@@ -1,4 +1,4 @@
-﻿import dotenv from 'dotenv';
+import dotenv from 'dotenv';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,7 +15,8 @@ const requiredVariables = [
   'DB_NAME',
   'DB_USER',
   'DB_PASSWORD',
-  'JWT_SECRET'
+  'JWT_SECRET',
+  'RABBITMQ_URL'
 ];
 
 for (const variable of requiredVariables) {
@@ -38,5 +39,7 @@ export const config = {
 
   jwt: {
     secret: process.env.JWT_SECRET
-  }
+  },
+
+  rabbitmqUrl: process.env.RABBITMQ_URL
 };
