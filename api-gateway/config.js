@@ -1,4 +1,4 @@
-﻿
+
 import dotenv from 'dotenv';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,8 +22,14 @@ for (const variable of requiredVariables) {
   }
 }
 
+const port = Number(process.env.PORT);
+
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  throw new Error('PORT must be a valid port number between 1 and 65535');
+}
+
 export const config = {
-  port: Number(process.env.PORT),
+  port,
   nodeEnv: process.env.NODE_ENV || 'development',
 
   services: {

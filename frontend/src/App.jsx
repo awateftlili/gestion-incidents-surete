@@ -1,122 +1,170 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+
+import { useState } from 'react';
+import { loginUser } from './services/api';
+import AdminDashboard from './pages/AdminDashboard';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [user, setUser] = useState(null);
+  const [token, setToken] = useState(null);
+
+  const handleLogin = async (event) => {
+    event.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      const result = await loginUser(email, password);
+
+      setUser(result.data.user);
+      setToken(result.data.token);
+      setPassword('');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLogout = () => {
+    setUser(null);
+    setToken(null);
+    setEmail('');
+    setPassword('');
+    setError('');
+  };
+
+  if (user && token) {
+    if (user.role === 'administrateur') {
+      return (
+        <AdminDashboard
+          user={user}
+          token={token}
+          onLogout={handleLogout}
+        />
+      );
+    }
+
+    return (
+      <main className="dashboard-placeholder">
+        <div className="welcome-card">
+          <div className="brand-icon">S</div>
+          <h1>Bienvenue, {user.fullName}</h1>
+          <p>Connexion réussie à la plateforme.</p>
+          <div className="user-info">
+            <span>Rôle</span>
+            <strong>{user.role}</strong>
+            <span>Email</span>
+            <strong>{user.email}</strong>
+          </div>
+          <button className="logout-button" onClick={handleLogout}>
+            Se déconnecter
+          </button>
+        </div>
+      </main>
+    );
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <main className="login-page">
+      <section className="login-visual">
+        <div className="visual-content">
+          <div className="brand">
+            <div className="brand-icon">S</div>
+            <span>SECURITÉ<span className="brand-dot">.</span></span>
+          </div>
+
+          <div className="visual-message">
+            <span className="eyebrow">PLATEFORME DE GESTION</span>
+            <h1>La sécurité commence par une bonne gestion.</h1>
+            <p>
+              Une plateforme centralisée pour déclarer, suivre et gérer
+              efficacement les incidents de sûreté.
+            </p>
+          </div>
+
+          <div className="visual-footer">
+            <span>Protection</span>
+            <span>•</span>
+            <span>Prévention</span>
+            <span>•</span>
+            <span>Réactivité</span>
+          </div>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+      </section>
+
+      <section className="login-form-section">
+        <div className="login-form-container">
+          <div className="mobile-brand">
+            <div className="brand-icon">S</div>
+            <span>SECURITÉ<span className="brand-dot">.</span></span>
+          </div>
+
+          <div className="form-heading">
+            <span className="eyebrow">ESPACE PROFESSIONNEL</span>
+            <h2>Bienvenue</h2>
+            <p>Connectez-vous à votre espace de travail.</p>
+          </div>
+
+          <form onSubmit={handleLogin}>
+            <div className="form-group">
+              <label htmlFor="email">Adresse e-mail</label>
+              <input
+                id="email"
+                type="email"
+                placeholder="nom@entreprise.com"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                autoComplete="username"
+                required
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="password">Mot de passe</label>
+              <input
+                id="password"
+                type="password"
+                placeholder="Entrez votre mot de passe"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                autoComplete="current-password"
+                required
+              />
+            </div>
+
+            {error && (
+              <div className="error-message" role="alert">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="login-button"
+              disabled={loading}
+            >
+              {loading ? 'Connexion en cours...' : 'Se connecter'}
+              {!loading && <span>→</span>}
+            </button>
+          </form>
+
+          <div className="security-note">
+            <span>🔒</span>
+            <p>Accès sécurisé réservé au personnel autorisé.</p>
+          </div>
+
+          <p className="copyright">
+            © 2026 Gestion des Incidents de Sûreté
           </p>
         </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
       </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    </main>
+  );
 }
 
-export default App
+export default App;

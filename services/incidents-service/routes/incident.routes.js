@@ -28,6 +28,14 @@ router.get(
   safetyOfficerOrAdmin,
   incidentController.getIncidents
 );
+
+// Safety officer and Admin: update incident status
+router.patch(
+  '/:id/status',
+  safetyOfficerOrAdmin,
+  incidentController.changeIncidentStatus
+);
+
 // Get incident details by ID
 router.get(
   '/:id',
